@@ -96,6 +96,8 @@ namespace ORB_SLAM3 {
         float initMinTime() {return initMinTime_;}
         float initResetTime() {return initResetTime_;}
         bool initDebug() {return initDebug_;}
+        float vibaTime1() {return vibaTime1_;}
+        float vibaTime2() {return vibaTime2_;}
 
         float depthMapFactor() {return depthMapFactor_;}
 
@@ -203,6 +205,8 @@ namespace ORB_SLAM3 {
         float initMinTime_ = -1.f;      // s of KFs before IMU init, <0 -> stock (1 s stereo, 2 s mono)
         float initResetTime_ = 10.f;    // s of moving time after which the reset check is disarmed
         bool initDebug_ = false;        // print dist/mTinit at every inertial KF check
+        float vibaTime1_ = 5.f;         // s of moving time (mTinit) before inertial BA 1
+        float vibaTime2_ = 15.f;        // s of moving time (mTinit) before inertial BA 2
 
         /*
          * RGBD stuff

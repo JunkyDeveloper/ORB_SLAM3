@@ -610,6 +610,8 @@ void Tracking::newParameterLoader(Settings *settings) {
     mInitMinTime = settings->initMinTime();
     mInitResetTime = settings->initResetTime();
     mInitDebug = settings->initDebug();
+    mVibaTime1 = settings->vibaTime1();
+    mVibaTime2 = settings->vibaTime2();
     mImuFreq = settings->imuFrequency();
     mImuPer = 0.001; //1.0 / (double) mImuFreq;     //TODO: ESTO ESTA BIEN?
     float Ng = settings->noiseGyro();
@@ -1418,6 +1420,10 @@ bool Tracking::ParseIMUParamFile(cv::FileStorage &fSettings)
     if(!node.empty() && node.isReal()) mInitResetTime = node.real();
     node = fSettings["IMU.initDebug"];
     if(!node.empty()) mInitDebug = static_cast<int>(node) != 0;
+    node = fSettings["IMU.vibaTime1"];
+    if(!node.empty() && node.isReal()) mVibaTime1 = node.real();
+    node = fSettings["IMU.vibaTime2"];
+    if(!node.empty() && node.isReal()) mVibaTime2 = node.real();
 
     if(b_miss_params)
     {

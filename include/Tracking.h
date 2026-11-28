@@ -174,6 +174,8 @@ public:
     float mInitMinTime = -1.f;
     float mInitResetTime = 10.f;
     bool mInitDebug = false;
+    float mVibaTime1 = 5.f;
+    float mVibaTime2 = 15.f;
 
 
     vector<MapPoint*> GetLocalMapMPS();

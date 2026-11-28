@@ -44,10 +44,20 @@ IMU_NOISE_GYRO="${IMU_NOISE_GYRO:-1.8e-3}"
 IMU_NOISE_ACC="${IMU_NOISE_ACC:-5.5e-3}"
 IMU_GYRO_WALK="${IMU_GYRO_WALK:-1.9e-4}"
 IMU_ACC_WALK="${IMU_ACC_WALK:-3.0e-3}"
-IMU_INIT_MIN_MOTION="${IMU_INIT_MIN_MOTION:-0.005}"
+IMU_INIT_MIN_MOTION="${IMU_INIT_MIN_MOTION:-0.002}"
 IMU_INIT_MIN_TIME="${IMU_INIT_MIN_TIME:-3.0}"
 IMU_INIT_RESET_TIME="${IMU_INIT_RESET_TIME:-10.0}"
 IMU_INIT_DEBUG="${IMU_INIT_DEBUG:-1}"
+# Inertial BA 1/2 fire at 5 s / 15 s of moving time in stock ORB-SLAM3; our sequences
+# are ~20 s with mTinit ending at 3-7 s, so VIBA 2 never ran. Fire them earlier.
+IMU_VIBA_TIME1="${IMU_VIBA_TIME1:-1.5}"
+IMU_VIBA_TIME2="${IMU_VIBA_TIME2:-3.0}"
+# Visual overrides (all modes). Empty -> keep per-sequence generated value.
+# 3000 features: stereo-inertial mean ATE 2.31 -> ~2.18 mm vs ~1900 (generated).
+ORB_N_FEATURES="${ORB_N_FEATURES-3000}"
+STEREO_THDEPTH="${STEREO_THDEPTH:-}"
+ORB_INI_FAST="${ORB_INI_FAST:-}"
+ORB_MIN_FAST="${ORB_MIN_FAST:-}"
 
 # set_key KEY VALUE FILE: replace "KEY: ..." line or append it
 set_key() {
@@ -129,7 +139,13 @@ for i in $(seq 1 "$NUM"); do
         set_key IMU.initMinTime   "$IMU_INIT_MIN_TIME"   "$yaml"
         set_key IMU.initResetTime "$IMU_INIT_RESET_TIME" "$yaml"
         set_key IMU.initDebug     "$IMU_INIT_DEBUG"      "$yaml"
+        set_key IMU.vibaTime1     "$IMU_VIBA_TIME1"      "$yaml"
+        set_key IMU.vibaTime2     "$IMU_VIBA_TIME2"      "$yaml"
     fi
+    [[ -n "$ORB_N_FEATURES" ]] && set_key ORBextractor.nFeatures "$ORB_N_FEATURES" "$yaml"
+    [[ -n "$STEREO_THDEPTH" ]] && set_key Stereo.ThDepth         "$STEREO_THDEPTH" "$yaml"
+    [[ -n "$ORB_INI_FAST"   ]] && set_key ORBextractor.iniThFAST "$ORB_INI_FAST"   "$yaml"
+    [[ -n "$ORB_MIN_FAST"   ]] && set_key ORBextractor.minThFAST "$ORB_MIN_FAST"   "$yaml"
 
     gt="$GT_DIR/$s/trajectory.txt"
     if [[ -f "$gt" ]]; then

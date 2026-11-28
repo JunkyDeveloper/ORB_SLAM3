@@ -443,6 +443,10 @@ namespace ORB_SLAM3 {
         if(found) initResetTime_ = v;
         int dbg = readParameter<int>(fSettings,"IMU.initDebug",found,false);
         initDebug_ = found && dbg != 0;
+        v = readParameter<float>(fSettings,"IMU.vibaTime1",found,false);
+        if(found) vibaTime1_ = v;
+        v = readParameter<float>(fSettings,"IMU.vibaTime2",found,false);
+        if(found) vibaTime2_ = v;
     }
 
     void Settings::readRGBD(cv::FileStorage& fSettings) {
@@ -637,6 +641,7 @@ namespace ORB_SLAM3 {
             output << "\t-IMU frequency: " << settings.imuFrequency_ << endl;
             output << "\t-IMU init min motion: " << settings.initMinMotion_ << " m, min time: " << settings.initMinTime_
                    << " s, reset-check time: " << settings.initResetTime_ << " s" << endl;
+            output << "\t-Inertial BA times: " << settings.vibaTime1_ << " s / " << settings.vibaTime2_ << " s" << endl;
         }
 
         if(settings.sensor_ == System::RGBD || settings.sensor_ == System::IMU_RGBD){
