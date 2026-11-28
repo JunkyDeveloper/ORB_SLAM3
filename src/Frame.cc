@@ -945,8 +945,10 @@ void Frame::ComputeStereoMatches()
             if(deltaR<-1 || deltaR>1)
                 continue;
 
-            // Re-scaled coordinate
-            float bestuR = mvScaleFactors[kpL.octave]*((float)scaleduR0+(float)bestincR+deltaR);
+            // Re-scaled coordinate. The correlation matched the left patch centred at the
+            // rounded scaleduL, so keep that disparity and carry over the left keypoint's
+            // subpixel offset (zero unless ORBextractor.subPixel refined it).
+            float bestuR = uL - mvScaleFactors[kpL.octave]*(scaleduL-((float)scaleduR0+(float)bestincR+deltaR));
 
             float disparity = (uL-bestuR);
 

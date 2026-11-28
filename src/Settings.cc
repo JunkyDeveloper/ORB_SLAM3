@@ -466,6 +466,11 @@ namespace ORB_SLAM3 {
         nLevels_ = readParameter<int>(fSettings,"ORBextractor.nLevels",found);
         initThFAST_ = readParameter<int>(fSettings,"ORBextractor.iniThFAST",found);
         minThFAST_ = readParameter<int>(fSettings,"ORBextractor.minThFAST",found);
+
+        // Optional: N > 0 refines left keypoints to subpixel accuracy with a
+        // (2N+1)x(2N+1) cornerSubPix window (default 0 = stock)
+        int subPixel = readParameter<int>(fSettings,"ORBextractor.subPixel",found,false);
+        subPixel_ = found && subPixel > 0 ? subPixel : 0;
     }
 
     void Settings::readViewer(cv::FileStorage &fSettings) {
@@ -653,6 +658,7 @@ namespace ORB_SLAM3 {
         output << "\t-ORB number of scales: " << settings.nLevels_ << endl;
         output << "\t-Initial FAST threshold: " << settings.initThFAST_ << endl;
         output << "\t-Min FAST threshold: " << settings.minThFAST_ << endl;
+        output << "\t-Subpixel half-window: " << settings.subPixel_ << endl;
 
         return output;
     }

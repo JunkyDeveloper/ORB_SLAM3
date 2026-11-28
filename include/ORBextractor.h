@@ -82,10 +82,14 @@ public:
 
     std::vector<cv::Mat> mvImagePyramid;
 
+    // Subpixel refinement half-window in level pixels (ORBextractor.subPixel, 0 = stock)
+    int mnSubPixelWin = 0;
+
 protected:
 
     void ComputePyramid(cv::Mat image);
     void ComputeKeyPointsOctTree(std::vector<std::vector<cv::KeyPoint> >& allKeypoints);    
+    void RefineSubPixel(const cv::Mat &image, std::vector<cv::KeyPoint> &keypoints);
     std::vector<cv::KeyPoint> DistributeOctTree(const std::vector<cv::KeyPoint>& vToDistributeKeys, const int &minX,
                                            const int &maxX, const int &minY, const int &maxY, const int &nFeatures, const int &level);
 

@@ -895,6 +895,24 @@ namespace ORB_SLAM3
             computeOrientation(mvImagePyramid[level], allKeypoints[level], umax);
     }
 
+    // FAST corners lie on the integer grid of their pyramid level (1.2^level px at full
+    // resolution). Move each one to the gradient-defined corner point in the level image.
+    // Every keypoint is refined, with no reject threshold: a corner refined in one frame
+    // but not in the next would carry a systematic offset, which is worse than integer
+    // positions in both. cornerSubPix never moves a point beyond its window.
+    void ORBextractor::RefineSubPixel(const cv::Mat &image, std::vector<cv::KeyPoint> &keypoints)
+    {
+        if(keypoints.empty())
+            return;
+        std::vector<cv::Point2f> pts(keypoints.size());
+        for(size_t i=0; i<keypoints.size(); i++)
+            pts[i] = keypoints[i].pt;
+        cv::cornerSubPix(image, pts, cv::Size(mnSubPixelWin,mnSubPixelWin), cv::Size(-1,-1),
+                         cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS, 10, 0.01));
+        for(size_t i=0; i<keypoints.size(); i++)
+            keypoints[i].pt = pts[i];
+    }
+
     void ORBextractor::ComputeKeyPointsOld(std::vector<std::vector<KeyPoint> > &allKeypoints)
     {
         allKeypoints.resize(nlevels);
@@ -1136,6 +1154,10 @@ namespace ORB_SLAM3
             //Mat desc = descriptors.rowRange(offset, offset + nkeypointsLevel);
             Mat desc = cv::Mat(nkeypointsLevel, 32, CV_8U);
             computeDescriptors(workingMat, keypoints, desc, pattern);
+
+            // After the descriptors, so orientation and descriptor stay at the FAST pixel
+            if(mnSubPixelWin > 0)
+                RefineSubPixel(mvImagePyramid[level], keypoints);
 
             offset += nkeypointsLevel;
 
