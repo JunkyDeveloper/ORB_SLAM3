@@ -433,6 +433,16 @@ namespace ORB_SLAM3 {
         // Optional: skip the acceleration check at stereo/RGB-D IMU initialization
         int fastInit = readParameter<int>(fSettings,"IMU.fastInit",found,false);
         fastInit_ = found && fastInit != 0;
+
+        // Optional IMU init tuning for slow handheld motion
+        float v = readParameter<float>(fSettings,"IMU.initMinMotion",found,false);
+        if(found) initMinMotion_ = v;
+        v = readParameter<float>(fSettings,"IMU.initMinTime",found,false);
+        if(found) initMinTime_ = v;
+        v = readParameter<float>(fSettings,"IMU.initResetTime",found,false);
+        if(found) initResetTime_ = v;
+        int dbg = readParameter<int>(fSettings,"IMU.initDebug",found,false);
+        initDebug_ = found && dbg != 0;
     }
 
     void Settings::readRGBD(cv::FileStorage& fSettings) {
@@ -625,6 +635,8 @@ namespace ORB_SLAM3 {
             output << "\t-Gyro walk: " << settings.gyroWalk_ << endl;
             output << "\t-Accelerometer walk: " << settings.accWalk_ << endl;
             output << "\t-IMU frequency: " << settings.imuFrequency_ << endl;
+            output << "\t-IMU init min motion: " << settings.initMinMotion_ << " m, min time: " << settings.initMinTime_
+                   << " s, reset-check time: " << settings.initResetTime_ << " s" << endl;
         }
 
         if(settings.sensor_ == System::RGBD || settings.sensor_ == System::IMU_RGBD){

@@ -38,6 +38,27 @@ esac
 YAML_NAME="orbslam3_$MODE.yaml"
 VOC="$ROOT/Vocabulary/ORBvoc.txt"
 
+# IMU overrides for inertial modes (env vars win). Floats must keep a '.' or 'e'
+# so OpenCV FileStorage reads them as real.
+IMU_NOISE_GYRO="${IMU_NOISE_GYRO:-1.8e-3}"
+IMU_NOISE_ACC="${IMU_NOISE_ACC:-5.5e-3}"
+IMU_GYRO_WALK="${IMU_GYRO_WALK:-1.9e-4}"
+IMU_ACC_WALK="${IMU_ACC_WALK:-3.0e-3}"
+IMU_INIT_MIN_MOTION="${IMU_INIT_MIN_MOTION:-0.005}"
+IMU_INIT_MIN_TIME="${IMU_INIT_MIN_TIME:-3.0}"
+IMU_INIT_RESET_TIME="${IMU_INIT_RESET_TIME:-10.0}"
+IMU_INIT_DEBUG="${IMU_INIT_DEBUG:-1}"
+
+# set_key KEY VALUE FILE: replace "KEY: ..." line or append it
+set_key() {
+    local k="${1//./\\.}"
+    if grep -q "^$k:" "$3"; then
+        sed -i "s|^$k:.*|$1: $2|" "$3"
+    else
+        echo "$1: $2" >> "$3"
+    fi
+}
+
 # Pangolin is installed to ~/.local/lib, which the loader doesn't search by default
 export LD_LIBRARY_PATH="$HOME/.local/lib:$ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
@@ -95,8 +116,19 @@ for i in $(seq 1 "$NUM"); do
     if [[ "$MODE" != "stereo" ]]; then
         # Generated yaml has IMU.fastInit: 0 -> init waits for an acceleration jump
         # that never comes ("not enough acceleration"). Force fast init.
-        sed -i 's/^IMU\.fastInit:.*/IMU.fastInit: 1/' "$yaml"
-        grep -q '^IMU\.fastInit:' "$yaml" || echo 'IMU.fastInit: 1' >> "$yaml"
+        set_key IMU.fastInit 1 "$yaml"
+        # Generated noise is a EuRoC placeholder; ZED X Mini quiet-window estimate is
+        # ~10x (gyro) / ~3x (acc) higher -> IMU was over-trusted at init.
+        set_key IMU.NoiseGyro "$IMU_NOISE_GYRO" "$yaml"
+        set_key IMU.NoiseAcc  "$IMU_NOISE_ACC"  "$yaml"
+        set_key IMU.GyroWalk  "$IMU_GYRO_WALK"  "$yaml"
+        set_key IMU.AccWalk   "$IMU_ACC_WALK"   "$yaml"
+        # Handheld moves ~0.1 m/s: stock 2 cm / 10 s "Not enough motion" check resets
+        # the map right after every IMU init. Relax it and give init a longer window.
+        set_key IMU.initMinMotion "$IMU_INIT_MIN_MOTION" "$yaml"
+        set_key IMU.initMinTime   "$IMU_INIT_MIN_TIME"   "$yaml"
+        set_key IMU.initResetTime "$IMU_INIT_RESET_TIME" "$yaml"
+        set_key IMU.initDebug     "$IMU_INIT_DEBUG"      "$yaml"
     fi
 
     gt="$GT_DIR/$s/trajectory.txt"

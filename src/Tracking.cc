@@ -606,6 +606,10 @@ void Tracking::newParameterLoader(Settings *settings) {
     mFastInit = settings->fastInit();
     if(mFastInit)
         cout << "Fast IMU initialization. Acceleration is not checked \n";
+    mInitMinMotion = settings->initMinMotion();
+    mInitMinTime = settings->initMinTime();
+    mInitResetTime = settings->initResetTime();
+    mInitDebug = settings->initDebug();
     mImuFreq = settings->imuFrequency();
     mImuPer = 0.001; //1.0 / (double) mImuFreq;     //TODO: ESTO ESTA BIEN?
     float Ng = settings->noiseGyro();
@@ -1405,6 +1409,15 @@ bool Tracking::ParseIMUParamFile(cv::FileStorage &fSettings)
 
     if(mFastInit)
         cout << "Fast IMU initialization. Acceleration is not checked \n";
+
+    node = fSettings["IMU.initMinMotion"];
+    if(!node.empty() && node.isReal()) mInitMinMotion = node.real();
+    node = fSettings["IMU.initMinTime"];
+    if(!node.empty() && node.isReal()) mInitMinTime = node.real();
+    node = fSettings["IMU.initResetTime"];
+    if(!node.empty() && node.isReal()) mInitResetTime = node.real();
+    node = fSettings["IMU.initDebug"];
+    if(!node.empty()) mInitDebug = static_cast<int>(node) != 0;
 
     if(b_miss_params)
     {

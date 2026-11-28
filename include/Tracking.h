@@ -170,6 +170,10 @@ public:
     double t0vis; // time-stamp of first inserted keyframe
     double t0IMU; // time-stamp of IMU initialization
     bool mFastInit = false;
+    float mInitMinMotion = 0.02f;
+    float mInitMinTime = -1.f;
+    float mInitResetTime = 10.f;
+    bool mInitDebug = false;
 
 
     vector<MapPoint*> GetLocalMapMPS();

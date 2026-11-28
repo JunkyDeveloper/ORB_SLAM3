@@ -92,6 +92,10 @@ namespace ORB_SLAM3 {
         Sophus::SE3f Tbc() {return Tbc_;}
         bool insertKFsWhenLost() {return insertKFsWhenLost_;}
         bool fastInit() {return fastInit_;}
+        float initMinMotion() {return initMinMotion_;}
+        float initMinTime() {return initMinTime_;}
+        float initResetTime() {return initResetTime_;}
+        bool initDebug() {return initDebug_;}
 
         float depthMapFactor() {return depthMapFactor_;}
 
@@ -194,6 +198,11 @@ namespace ORB_SLAM3 {
         Sophus::SE3f Tbc_;
         bool insertKFsWhenLost_;
         bool fastInit_ = false;
+        // IMU init tuning (defaults = stock ORB-SLAM3 behaviour)
+        float initMinMotion_ = 0.02f;   // m over last 2 KF gaps, below -> "Not enough motion" reset
+        float initMinTime_ = -1.f;      // s of KFs before IMU init, <0 -> stock (1 s stereo, 2 s mono)
+        float initResetTime_ = 10.f;    // s of moving time after which the reset check is disarmed
+        bool initDebug_ = false;        // print dist/mTinit at every inertial KF check
 
         /*
          * RGBD stuff

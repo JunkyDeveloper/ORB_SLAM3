@@ -133,9 +133,12 @@ void LocalMapping::Run()
 
                         if(dist>0.05)
                             mTinit += mpCurrentKeyFrame->mTimeStamp - mpCurrentKeyFrame->mPrevKF->mTimeStamp;
+                        if(mpTracker->mInitDebug)
+                            cout << "IMU-CHECK KF " << mpCurrentKeyFrame->mnId << " t=" << std::fixed << mpCurrentKeyFrame->mTimeStamp
+                                 << " dist=" << dist << " mTinit=" << mTinit << std::defaultfloat << endl;
                         if(!mpCurrentKeyFrame->GetMap()->GetIniertialBA2())
                         {
-                            if((mTinit<10.f) && (dist<0.02))
+                            if((mTinit<mpTracker->mInitResetTime) && (dist<mpTracker->mInitMinMotion))
                             {
                                 cout << "Not enough motion for initializing. Reseting..." << endl;
                                 unique_lock<mutex> lock(mMutexReset);
@@ -1187,6 +1190,8 @@ void LocalMapping::InitializeIMU(float priorG, float priorA, bool bFIBA)
         minTime = 1.0;
         nMinKF = 10;
     }
+    if(mpTracker->mInitMinTime >= 0.f)
+        minTime = mpTracker->mInitMinTime;
 
 
     if(mpAtlas->KeyFramesInMap()<nMinKF)
