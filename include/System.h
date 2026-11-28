@@ -152,6 +152,12 @@ public:
     // See format details at: http://vision.in.tum.de/data/datasets/rgbd-dataset
     void SaveKeyFrameTrajectoryTUM(const string &filename);
 
+    // TUM format (timestamp in seconds, T_world_cam of the left camera) for the biggest map only.
+    // Unlike SaveTrajectoryTUM it does not mix disconnected maps, and it works for monocular and
+    // IMU sensors (SaveTrajectoryEuRoC would write the IMU body pose in the IMU modes).
+    void SaveTrajectoryTUMBiggestMap(const string &filename);
+    void SaveKeyFrameTrajectoryTUMBiggestMap(const string &filename);
+
     void SaveTrajectoryEuRoC(const string &filename);
     void SaveKeyFrameTrajectoryEuRoC(const string &filename);
 

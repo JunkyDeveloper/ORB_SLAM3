@@ -659,6 +659,111 @@ void System::SaveKeyFrameTrajectoryTUM(const string &filename)
     f.close();
 }
 
+static Map* GetBiggestMap(Atlas* pAtlas)
+{
+    Map* pBiggerMap = nullptr;
+    size_t numMaxKFs = 0;
+    for(Map* pMap : pAtlas->GetAllMaps())
+    {
+        if(pMap && pMap->GetAllKeyFrames().size() > numMaxKFs)
+        {
+            numMaxKFs = pMap->GetAllKeyFrames().size();
+            pBiggerMap = pMap;
+        }
+    }
+    return pBiggerMap;
+}
+
+void System::SaveTrajectoryTUMBiggestMap(const string &filename)
+{
+    cout << endl << "Saving camera trajectory (TUM, biggest map) to " << filename << " ..." << endl;
+
+    Map* pBiggerMap = GetBiggestMap(mpAtlas);
+    if(!pBiggerMap)
+    {
+        cout << "There is not a map!!" << endl;
+        return;
+    }
+
+    vector<KeyFrame*> vpKFs = pBiggerMap->GetAllKeyFrames();
+    sort(vpKFs.begin(),vpKFs.end(),KeyFrame::lId);
+
+    // First keyframe (camera) is the world origin.
+    Sophus::SE3f Two = vpKFs[0]->GetPoseInverse();
+
+    ofstream f;
+    f.open(filename.c_str());
+    f << fixed;
+
+    list<ORB_SLAM3::KeyFrame*>::iterator lRit = mpTracker->mlpReferences.begin();
+    list<double>::iterator lT = mpTracker->mlFrameTimes.begin();
+    list<bool>::iterator lbL = mpTracker->mlbLost.begin();
+    for(list<Sophus::SE3f>::iterator lit=mpTracker->mlRelativeFramePoses.begin(),
+        lend=mpTracker->mlRelativeFramePoses.end();lit!=lend;lit++, lRit++, lT++, lbL++)
+    {
+        if(*lbL)
+            continue;
+
+        KeyFrame* pKF = *lRit;
+        if(!pKF)
+            continue;
+
+        Sophus::SE3f Trw;
+        while(pKF->isBad())
+        {
+            Trw = Trw * pKF->mTcp;
+            pKF = pKF->GetParent();
+        }
+
+        if(!pKF || pKF->GetMap() != pBiggerMap)
+            continue;
+
+        Trw = Trw * pKF->GetPose() * Two;
+
+        Sophus::SE3f Twc = ((*lit) * Trw).inverse();
+        Eigen::Vector3f twc = Twc.translation();
+        Eigen::Quaternionf q = Twc.unit_quaternion();
+
+        f << setprecision(6) << *lT << " " << setprecision(9) << twc(0) << " " << twc(1) << " " << twc(2) << " " << q.x() << " " << q.y() << " " << q.z() << " " << q.w() << endl;
+    }
+    f.close();
+}
+
+void System::SaveKeyFrameTrajectoryTUMBiggestMap(const string &filename)
+{
+    cout << endl << "Saving keyframe trajectory (TUM, biggest map) to " << filename << " ..." << endl;
+
+    Map* pBiggerMap = GetBiggestMap(mpAtlas);
+    if(!pBiggerMap)
+    {
+        cout << "There is not a map!!" << endl;
+        return;
+    }
+
+    vector<KeyFrame*> vpKFs = pBiggerMap->GetAllKeyFrames();
+    sort(vpKFs.begin(),vpKFs.end(),KeyFrame::lId);
+
+    // First keyframe (camera) is the world origin.
+    Sophus::SE3f Tw0c = vpKFs[0]->GetPoseInverse();
+    Sophus::SE3f Tc0w = Tw0c.inverse();
+
+    ofstream f;
+    f.open(filename.c_str());
+    f << fixed;
+
+    for(KeyFrame* pKF : vpKFs)
+    {
+        if(!pKF || pKF->isBad())
+            continue;
+
+        Sophus::SE3f Twc = Tc0w * pKF->GetPoseInverse();
+        Eigen::Quaternionf q = Twc.unit_quaternion();
+        Eigen::Vector3f t = Twc.translation();
+        f << setprecision(6) << pKF->mTimeStamp << setprecision(9) << " " << t(0) << " " << t(1) << " " << t(2) << " " << q.x() << " " << q.y() << " " << q.z() << " " << q.w() << endl;
+    }
+    f.close();
+}
+
 void System::SaveTrajectoryEuRoC(const string &filename)
 {
 
