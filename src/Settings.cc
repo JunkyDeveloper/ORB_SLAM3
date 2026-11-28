@@ -429,6 +429,10 @@ namespace ORB_SLAM3 {
         else{
             insertKFsWhenLost_ = true;
         }
+
+        // Optional: 1 skips the stereo-inertial "not enough acceleration" check at init
+        readParameter<int>(fSettings,"IMU.fastInit",found,false);
+        fastInit_ = found && readParameter<int>(fSettings,"IMU.fastInit",found,false) != 0;
     }
 
     void Settings::readRGBD(cv::FileStorage& fSettings) {

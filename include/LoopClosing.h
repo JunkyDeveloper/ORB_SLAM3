@@ -223,7 +223,7 @@ protected:
     bool mbFixScale;
 
 
-    bool mnFullBAIdx;
+    int mnFullBAIdx;  // bool in upstream; C++17 forbids ++ on bool
 
 
 

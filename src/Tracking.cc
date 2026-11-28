@@ -604,6 +604,9 @@ void Tracking::newParameterLoader(Settings *settings) {
     Sophus::SE3f Tbc = settings->Tbc();
     mInsertKFsLost = settings->insertKFsWhenLost();
     mImuFreq = settings->imuFrequency();
+    mFastInit = settings->fastInit();
+    if(mFastInit)
+        cout << "Fast IMU initialization. Acceleration is not checked \n";
     mImuPer = 0.001; //1.0 / (double) mImuFreq;     //TODO: ESTO ESTA BIEN?
     float Ng = settings->noiseGyro();
     float Na = settings->noiseAcc();
