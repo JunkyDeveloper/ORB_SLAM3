@@ -26,7 +26,7 @@ shift $((OPTIND - 1))
 
 DATASET="$(realpath "${1:-$ROOT/../dataset_euroc_color}")"
 NUM="${2:-10}"
-RESULTS="$(realpath -m "${3:-$ROOT/../rs-hackatum-2026/results/results_euroc_color_patch3}")/$MODE"
+RESULTS="$(realpath -m "${3:-$ROOT/../rs-hackatum-2026/results/results_euroc_color}")/$MODE"
 GT_DIR="$(realpath -m "$GT_DIR")"
 
 case "$MODE" in
